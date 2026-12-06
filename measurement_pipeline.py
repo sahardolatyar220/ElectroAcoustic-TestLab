@@ -1,4 +1,6 @@
+import csv
 import numpy as np
+from pathlib import Path
 
 from src.signal_generator import generate_sine_wave
 from src.hearing_aid import apply_gain
@@ -64,19 +66,59 @@ def run_measurement(actual_gain, distortion, noise_level):
 
     print("Overall:", "PASS" if overall_pass else "FAIL")
 
+    return {
+        "Gain (dB)": round(gain, 2),
+        "THD (%)": round(thd, 2),
+        "SNR (dB)": round(snr, 2),
+        "Status": "PASS" if overall_pass else "FAIL"
+    }
+
 
 print("=== NORMAL SYSTEM ===")
 
-run_measurement(
+normal_report = run_measurement(
     actual_gain=20,
     distortion=0.01,
     noise_level=0.01
 )
 
+
 print("\n=== FAULTY SYSTEM ===")
 
-run_measurement(
+faulty_report = run_measurement(
     actual_gain=17,
     distortion=0.08,
     noise_level=0.2
 )
+
+
+# Automated CSV report
+
+reports = [
+    {"System": "Normal", **normal_report},
+    {"System": "Faulty", **faulty_report}
+]
+
+output_dir = Path(__file__).resolve().parent / "result"
+output_dir.mkdir(exist_ok=True)
+
+report_path = output_dir / "measurement_report.csv"
+
+with open(report_path, "w", newline="", encoding="utf-8") as file:
+
+    writer = csv.DictWriter(
+        file,
+        fieldnames=[
+            "System",
+            "Gain (dB)",
+            "THD (%)",
+            "SNR (dB)",
+            "Status"
+        ]
+    )
+
+    writer.writeheader()
+    writer.writerows(reports)
+
+print("\nMeasurement report saved successfully.")
+print(report_path)
