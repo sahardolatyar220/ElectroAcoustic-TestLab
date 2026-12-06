@@ -43,3 +43,12 @@ def calculate_thd(signal, sample_rate, fundamental_frequency):
     thd = np.sqrt(harmonic_power) / fundamental_amplitude * 100
 
     return thd
+
+def calculate_snr(signal, noise):
+    rms_signal = calculate_rms(signal)
+
+    rms_noise = calculate_rms(noise)
+
+    snr_db = 20 * np.log10(rms_signal / rms_noise)
+
+    return snr_db
