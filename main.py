@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from pathlib import Path
 
 from src.signal_generator import generate_sine_wave
 from src.hearing_aid import apply_frequency_gain
@@ -33,12 +34,36 @@ for frequency in frequencies:
     print(f"{frequency} Hz: {measured_gain:.2f} dB")
 
 
-plt.semilogx(frequencies, gains_db, "o-", label="Expected Gain")
-plt.semilogx(frequencies, measured_gains, "x--", label="Measured Gain")
+plt.figure(figsize=(10, 6))
+
+plt.semilogx(
+    frequencies, gains_db,
+    "o-", linewidth=2,
+    label="Expected Gain"
+)
+
+plt.semilogx(
+    frequencies, measured_gains,
+    "x--", linewidth=2,
+    label="Measured Gain"
+)
 
 plt.xlabel("Frequency (Hz)")
 plt.ylabel("Gain (dB)")
-plt.title("Hearing Aid Frequency Response")
-plt.legend()
-plt.grid(True)
+plt.title("Simulated Hearing Aid - Frequency Response")
 
+plt.xticks(frequencies, frequencies)
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+
+output_dir = Path(__file__).resolve().parent / "result"
+output_dir.mkdir(exist_ok=True)
+
+plt.savefig(
+    output_dir / "frequency_response.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.show()
